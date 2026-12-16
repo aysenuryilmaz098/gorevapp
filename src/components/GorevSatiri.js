@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 // v2: Başlığa dokununca detay açılır (onAc), kutuya dokununca durum değişir.
-export default function GorevSatiri({ gorev, onToggle, onSil, onAc }) {
+function GorevSatiri({ gorev, onToggle, onSil, onAc }) {
   return (
     <View style={styles.satir}>
       <Pressable onPress={() => onToggle(gorev.id)} hitSlop={8}>
@@ -31,3 +32,4 @@ const styles = StyleSheet.create({
   ok: { fontSize: 24, color: "#BBB" },
   sil: { fontSize: 20 },
 });
+export default memo(GorevSatiri);

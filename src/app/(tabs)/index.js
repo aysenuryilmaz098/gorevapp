@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { View, Text, TextInput, Pressable, FlatList, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import GorevSatiri from "../../components/GorevSatiri";
@@ -14,16 +14,28 @@ export default function GorevlerEkrani() {
   const [gorevler, setGorevler] = useState(ORNEK_GOREVLER);
   const [yeniBaslik, setYeniBaslik] = useState("");
 
-  const ekle = () => {
+  const ekle = useCallback(() => {
     const baslik = yeniBaslik.trim();
     if (!baslik) return;
     const bugun = new Date().toISOString().slice(0, 10);
-    setGorevler([{ id: Date.now().toString(), baslik, tamamlandi: false, tarih: bugun }, ...gorevler]);
+   setGorevler((oncekiGorevler) => [
+    { id: Date.now().toString(), baslik, tamamlandi: false, tarih: bugun }, ...oncekiGorevler, ]);
     setYeniBaslik("");
-  };
-  const durumDegistir = (id) =>
-    setGorevler(gorevler.map((g) => (g.id === id ? { ...g, tamamlandi: !g.tamamlandi } : g)));
-  const sil = (id) => setGorevler(gorevler.filter((g) => g.id !== id));
+    }, [yeniBaslik]);
+    
+  const durumDegistir = useCallback((id) => {
+   setGorevler((oncekiGorevler) =>
+    oncekiGorevler.map((g) =>
+      g.id === id ? { ...g, tamamlandi: !g.tamamlandi } : g
+    )
+  );
+  }, []);
+
+  const sil = useCallback((id) => {
+  setGorevler((oncekiGorevler) =>
+    oncekiGorevler.filter((g) => g.id !== id)
+  );
+  }, []);
 
   // DETAYA GİT: dinamik rota + parametreler
   // Dikkat: parametreler URL'e yazılır, bu yüzden hepsi METİN (string) olarak gider.
